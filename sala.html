@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala situacional · Postdesastre</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2f55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Sala situacional postdesastre</h1>
+    <p class="sub">Reportes de campo en tiempo real para las DIRESA y el CDC. <span id="upd"></span></p>
+  </div>
+</header>
+<main class="wrap" style="padding-bottom:40px">
+  <form class="blk" id="login" hidden style="max-width:460px">
+    <h2>Acceso restringido</h2>
+    <p class="hint">Solo para personal de DIRESA y CDC. Ingrese la clave de la sala.</p>
+    <div class="row"><input type="password" id="lclave" autocomplete="current-password" style="flex:1;min-width:180px"><button class="btn primary" type="submit">Entrar</button></div>
+    <p class="msg err" id="lerr"></p>
+  </form>
+<section id="v-pan">
+  <div class="filters">
+    <label class="f"><span>Vista</span><select id="fd"></select></label>
+    <label class="f"><span>Evento</span><select id="fe"></select></label>
+    <label class="f"><span>Daño o alerta</span><select id="fx"></select></label>
+    <label class="f"><span>Periodo</span><select id="fp"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="0">Todo</option></select></label>
+    <button class="btn" id="csv" type="button">Descargar CSV</button>
+    <button class="btn" id="refresh" type="button">Actualizar</button>
+    <button class="btn" id="salir" type="button">Salir</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="sala">
+    <div class="card">
+      <h3 id="maptitle">Mapa de reportes: Perú</h3>
+      <div class="fig" id="map"></div>
+      <div class="legend"><span><i style="background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 35%,transparent)"></i>Posible brote</span><span><i style="background:var(--red)"></i>Riesgo alto</span><span><i style="background:var(--amber)"></i>Moderado</span><span><i style="background:var(--green)"></i>Bajo</span><span><i style="background:var(--blue)"></i>Sin clasificar</span><span>Tamaño = personas afectadas</span></div>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Casos por daño</h3><div id="b-casos"></div></div>
+      <div class="card"><h3 id="b2t">Reportes por DIRESA</h3><div id="b-dir"></div></div>
+    </div>
+  </div>
+  <div class="card"><h3>Reportes recibidos</h3><div id="lista"></div></div>
+</section>
+
+</main>
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="datos.js"></script>
+<script src="sala.js"></script>
+</body>
+</html>

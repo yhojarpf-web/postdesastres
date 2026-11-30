@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reportar emergencia · Postdesastre</title>
+<meta name="theme-color" content="#0b2f55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Reportar emergencia</h1>
+    <p class="sub">Vigilancia epidemiológica postdesastre. Tu reporte llega a la DIRESA y al CDC. Ningún campo es obligatorio: reporta lo que sepas.</p>
+  </div>
+</header>
+<main class="wrap">
+  <p class="notice" id="nocfg" hidden>Modo prueba: aún no se configuró la base central (config.js). Los reportes se guardan en este equipo.</p>
+  <p class="cola" id="cola" hidden></p>
+  <form class="form" id="frm" novalidate>
+    <div class="blk">
+      <h2><b>1</b>¿Quién reporta?</h2>
+      <p class="hint">Según tu respuesta se muestran solo las preguntas que te tocan.</p>
+      <div class="who" id="who"></div>
+    </div>
+
+    <div id="rest" hidden>
+      <div class="blk">
+        <h2><b>2</b>Dónde y qué pasó</h2>
+        <div class="gpsbox"><div><strong id="gpsT">Ubicación GPS</strong><div class="hint" id="gpsS" style="margin:0">Se toma sola al empezar. Acepta el permiso de ubicación.</div></div><button type="button" class="btn" id="gpsB">Tomar GPS</button></div>
+        <p class="hint">Con el GPS se sugiere el distrito. Revísalo y cámbialo si no corresponde.</p>
+        <div class="grid">
+          <label class="f"><span>DIRESA / GERESA / DIRIS</span><select id="diresa"></select></label>
+          <label class="f"><span>Provincia</span><select id="provincia"></select></label>
+          <label class="f"><span>Distrito</span><select id="distrito"></select></label>
+          <label class="f"><span>Localidad / comunidad</span><input type="text" id="localidad"></label>
+          <label class="f"><span>Tipo de evento</span><select id="evento"></select></label>
+          <label class="f"><span>Fecha del evento</span><input type="date" id="fecha_evento"></label>
+          <label class="f"><span>Lugar del reporte</span><select id="lugar"><option>Comunidad / centro poblado</option><option>Albergue</option><option>Establecimiento de salud</option><option>Otro</option></select></label>
+          <label class="f" data-p="salud"><span>Establecimiento de salud / microred</span><input type="text" id="eess"></label>
+          <label class="f"><span>Coordenadas</span><input type="text" id="coords" placeholder="-6.2294, -77.8714"></label>
+        </div>
+      </div>
+
+      <div class="blk">
+        <h2><b>3</b>¿Qué hay? Reporte rápido</h2>
+        <p class="hint">Marca todo lo que ves ahora.</p>
+        <div class="chips" id="hay"></div>
+      </div>
+
+      <div class="blk" data-p="salud brig aut">
+        <h2><b>4</b>Población afectada</h2>
+        <p class="hint">Si no sabes el número exacto, pon un estimado.</p>
+        <div class="nums" id="pob"></div>
+      </div>
+
+      <div class="blk" data-p="acs">
+        <h2><b>4</b>Familias y personas</h2>
+        <div class="nums" id="pob_acs"></div>
+      </div>
+
+      <div class="blk" data-p="salud acs">
+        <h2><b>5</b>Grupos vulnerables</h2>
+        <div class="nums" id="vul"></div>
+      </div>
+
+      <div class="blk" data-p="salud">
+        <h2><b>6</b>Establecimiento de salud</h2>
+        <div class="grid">
+          <label class="f"><span>Estado del EESS</span><select id="eess_estado"><option value="">No afectado / no aplica</option><option>Operativo</option><option>Operativo parcialmente</option><option>Inoperativo</option><option>Destruido / colapsado</option></select></label>
+          <label class="f"><span>¿Se perdió la cadena de frío?</span><select id="cadena_frio"><option value="">No sabe</option><option>Sí</option><option>No</option></select></label>
+        </div>
+        <p class="hint" style="margin-top:12px">Servicios o insumos afectados</p>
+        <div class="chips" id="serv"></div>
+      </div>
+
+      <div class="blk" data-p="salud">
+        <h2><b>7</b>Vigilancia: casos nuevos</h2>
+        <p class="hint">Casos nuevos desde el último reporte. Deja en blanco lo que no hubo.</p>
+        <div class="nums" id="sind"></div>
+      </div>
+
+      <div class="blk" data-p="acs brig">
+        <h2><b>7</b>Personas enfermas o lastimadas</h2>
+        <p class="hint">Cuántas personas ves con cada problema. Deja en blanco lo que no hay.</p>
+        <div class="nums" id="sint"></div>
+      </div>
+
+      <div class="blk" data-p="salud acs">
+        <h2><b>8</b>Alerta</h2>
+        <div class="chips brote"><label><input type="checkbox" id="brote"> Hay muchos casos parecidos o algo raro (posible brote)</label></div>
+      </div>
+
+      <div class="blk" data-p="salud acs aut">
+        <h2><b>9</b>Agua, saneamiento y vectores</h2>
+        <div class="grid">
+          <label class="f"><span>Fuente de agua</span><select id="agua"><option value="">Seleccione</option><option>Red pública</option><option>Camión cisterna</option><option>Pozo</option><option>Río / quebrada</option><option>Agua de lluvia</option><option>Embotellada / donada</option></select></label>
+          <label class="f"><span>¿Agua clorada o tratada?</span><select id="clorada"><option value="">No sabe</option><option>Sí</option><option>No</option></select></label>
+          <label class="f" data-p="salud"><span>Cloro residual (mg/L)</span><input type="number" id="cloro" min="0" max="5" step="0.1" inputmode="decimal"></label>
+        </div>
+        <p class="hint" style="margin-top:12px">Se observa</p>
+        <div class="chips" id="wash"></div>
+      </div>
+
+      <div class="blk">
+        <h2><b>10</b>¿Qué se necesita?</h2>
+        <div class="chips" id="nec"></div>
+      </div>
+
+      <div class="blk" data-p="salud brig aut">
+        <h2><b>11</b>Nivel de riesgo</h2>
+        <div class="chips sem" id="sem"></div>
+      </div>
+
+      <div class="blk">
+        <h2><b>12</b>Cuéntalo, fotos y audio</h2>
+        <p class="hint">Escribe, o pulsa "Dictar" y lo que digas se escribe solo. También puedes grabar un audio.</p>
+        <textarea id="relato" placeholder="Qué pasó, cuántas personas, qué casos ves, qué hace falta"></textarea>
+        <div class="partial" id="partial"></div>
+        <div class="row">
+          <button type="button" class="btn" id="mic" hidden>🎙 Dictar</button>
+          <button type="button" class="btn" id="rec" hidden>● Grabar audio</button>
+          <label class="btn" for="fotos">Agregar fotos</label>
+          <input type="file" id="fotos" accept="image/*" multiple hidden>
+          <label class="btn" for="audio">Adjuntar audio</label>
+          <audio id="audprev" controls hidden></audio>
+          <input type="file" id="audio" accept="audio/*" hidden>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="hint" id="audname"></div>
+      </div>
+
+      <div class="blk">
+        <h2><b>13</b>Tus datos de contacto</h2>
+        <div class="grid">
+          <label class="f"><span>Nombre</span><input type="text" id="nombre"></label>
+          <label class="f"><span>Celular</span><input type="tel" id="celular" inputmode="numeric"></label>
+          <label class="f" data-p="salud brig aut"><span>Cargo / institución</span><input type="text" id="cargo"></label>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <p class="pie">Oficina de Epidemiología · Reporte postdesastre</p>
+</main>
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <span class="msg" id="msg">Envía lo que tengas, aunque esté incompleto.</span>
+    <button class="btn primary" id="send" type="button">Enviar reporte</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="datos.js"></script>
+<script src="reportar.js"></script>
+</body>
+</html>
