@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0b2f55">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -29,8 +30,15 @@
     <div id="rest" hidden>
       <div class="blk">
         <h2><b>2</b>Dónde y qué pasó</h2>
-        <div class="gpsbox"><div><strong id="gpsT">Ubicación GPS</strong><div class="hint" id="gpsS" style="margin:0">Se toma sola al empezar. Acepta el permiso de ubicación.</div></div><button type="button" class="btn" id="gpsB">Tomar GPS</button></div>
-        <p class="hint">Con el GPS se sugiere el distrito. Revísalo y cámbialo si no corresponde.</p>
+        <p class="hint" style="margin-bottom:6px"><strong>¿Estás en el lugar del evento?</strong></p>
+        <div class="chips" id="enlugar"><label><input type="radio" name="enlugar" value="si"> Sí, estoy aquí</label><label><input type="radio" name="enlugar" value="no"> No, reporto otro lugar</label></div>
+        <div class="gpsbox" id="gpsbox" hidden><div><strong id="gpsT">Ubicación GPS</strong><div class="hint" id="gpsS" style="margin:0">Acepta el permiso de ubicación.</div></div><button type="button" class="btn" id="gpsB">Tomar GPS</button></div>
+        <div id="pickbox" hidden>
+          <p class="hint" style="margin:10px 0 6px">Toca el mapa para marcar la zona afectada. Puedes arrastrar el pin. Si no carga el mapa, elige solo el distrito.</p>
+          <div id="pickmap"></div>
+        </div>
+        <p class="hint" style="margin-top:10px">Se sugiere el distrito según el punto. Revísalo y cámbialo si no corresponde.</p>
+        <div class="cerca" id="eesscerca" hidden></div>
         <div class="grid">
           <label class="f"><span>DIRESA / GERESA / DIRIS</span><select id="diresa"></select></label>
           <label class="f"><span>Provincia</span><select id="provincia"></select></label>
@@ -76,16 +84,17 @@
         <div class="chips" id="serv"></div>
       </div>
 
-      <div class="blk" data-p="salud">
+      <div class="blk" data-p="salud" id="blk_sind">
         <h2><b>7</b>Vigilancia: casos nuevos</h2>
         <p class="hint">Casos nuevos desde el último reporte. Deja en blanco lo que no hubo.</p>
         <div class="nums" id="sind"></div>
       </div>
 
-      <div class="blk" data-p="acs brig">
+      <div class="blk" data-p="acs brig aut pob">
         <h2><b>7</b>Personas enfermas o lastimadas</h2>
-        <p class="hint">Cuántas personas ves con cada problema. Deja en blanco lo que no hay.</p>
+        <p class="hint">No necesitas saber el diagnóstico: marca lo que ves y cuántas personas. El personal de salud lo verificará. Deja en blanco lo que no hay.</p>
         <div class="nums" id="sint"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.92rem;cursor:pointer"><input type="checkbox" id="tecnica"> Sé clasificar: usar la lista de vigilancia (17 daños trazadores)</label>
       </div>
 
       <div class="blk" data-p="salud acs">
@@ -111,6 +120,8 @@
 
       <div class="blk" data-p="salud brig aut">
         <h2><b>11</b>Nivel de riesgo</h2>
+        <p class="riesgocalc" id="riesgocalc"></p>
+        <p class="hint">Tu opinión (opcional), si lo ves distinto:</p>
         <div class="chips sem" id="sem"></div>
       </div>
 
@@ -148,12 +159,17 @@
 <div class="bar" id="bar" hidden>
   <div class="wrap">
     <span class="msg" id="msg">Envía lo que tengas, aunque esté incompleto.</span>
-    <button class="btn primary" id="send" type="button">Enviar reporte</button>
+    <div class="sendbtns">
+      <button class="btn" id="sms" type="button" hidden title="Sin internet: manda un resumen por SMS (sirve con señal satelital)">SMS</button>
+      <button class="btn" id="wsp" type="button" hidden title="Manda un resumen por WhatsApp">WhatsApp</button>
+      <button class="btn primary" id="send" type="button">Enviar reporte</button>
+    </div>
   </div>
 </div>
 <script src="config.js"></script>
 <script src="comun.js"></script>
 <script src="datos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="reportar.js"></script>
 </body>
 </html>

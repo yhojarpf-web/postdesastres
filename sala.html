@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0b2f55">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -30,6 +31,7 @@
     <label class="f"><span>Evento</span><select id="fe"></select></label>
     <label class="f"><span>Daño o alerta</span><select id="fx"></select></label>
     <label class="f"><span>Periodo</span><select id="fp"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="0">Todo</option></select></label>
+    <button class="btn" id="smsreg" type="button">📩 Registrar mensaje recibido</button>
     <button class="btn" id="csv" type="button">Descargar CSV</button>
     <button class="btn" id="refresh" type="button">Actualizar</button>
     <button class="btn" id="salir" type="button">Salir</button>
@@ -37,9 +39,11 @@
   <div class="kpis" id="kpis"></div>
   <div class="sala">
     <div class="card">
-      <h3 id="maptitle">Mapa de reportes: Perú</h3>
+      <div class="maphead"><h3 id="maptitle">Mapa de reportes: Perú</h3><button class="btn" id="verpts" type="button">Acercar a los reportes</button></div>
+      <div class="selbar"><span id="selinfo"></span><button class="btn sm" id="kml" type="button" title="Abre en Google Earth o impórtalo en Google My Maps">Exportar KML (Google Maps)</button><button class="btn sm" id="geojson" type="button" title="Para QGIS o ArcGIS">GeoJSON</button><button class="btn sm" id="sellimpiar" type="button" hidden>Limpiar selección</button></div>
+      <p class="mapaviso" id="mapaviso" hidden></p>
       <div class="fig" id="map"></div>
-      <div class="legend"><span><i style="background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 35%,transparent)"></i>Posible brote</span><span><i style="background:var(--red)"></i>Riesgo alto</span><span><i style="background:var(--amber)"></i>Moderado</span><span><i style="background:var(--green)"></i>Bajo</span><span><i style="background:var(--blue)"></i>Sin clasificar</span><span>Tamaño = personas afectadas</span></div>
+      <div class="legend"><span><i style="background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 35%,transparent)"></i>Posible brote</span><span><i style="background:var(--red)"></i>Riesgo alto</span><span><i style="background:var(--amber)"></i>Moderado</span><span><i style="background:var(--green)"></i>Bajo</span><span><i style="background:var(--blue)"></i>Sin clasificar</span><span><i style="background:#7b3fa0"></i>Establecimiento de salud</span><span>Tamaño = personas afectadas · círculo claro = precisión del GPS · arriba a la derecha: Satélite, Relieve e instituciones cercanas</span></div>
     </div>
     <div class="side">
       <div class="card"><h3>Casos por daño</h3><div id="b-casos"></div></div>
@@ -50,9 +54,24 @@
 </section>
 
 </main>
+<dialog id="dlgsms" class="dlg">
+  <form method="dialog" id="fsms">
+    <h3>Registrar un SMS o WhatsApp recibido</h3>
+    <p class="hint">Copia el mensaje completo que te llegó y pégalo aquí. Se guarda en la base marcado "vía SMS". Cuando llegue el reporte completo con el mismo código, en la sala se muestra solo el completo.</p>
+    <textarea id="smstxt" rows="9" placeholder="REPORTE POSTDESASTRE #2F8A31&#10;Amazonas/Chachapoyas/Levanto&#10;..."></textarea>
+    <div class="row2">
+      <label class="f"><span>Celular que lo envió (si no está en el mensaje)</span><input type="tel" id="smscel" inputmode="tel"></label>
+    </div>
+    <div id="smsprev" class="smsprev" hidden></div>
+    <p class="msg" id="smsmsg"></p>
+    <div class="row2 end"><button class="btn" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="btn primary" type="button" id="smsguardar" disabled>Guardar en la base</button></div>
+  </form>
+</dialog>
 <script src="config.js"></script>
 <script src="comun.js"></script>
 <script src="datos.js"></script>
+<script src="eess.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="sala.js"></script>
 </body>
 </html>

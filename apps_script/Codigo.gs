@@ -76,7 +76,9 @@ function doPost(e) {
 
 function doGet(e) {
   var clave = (e.parameter && e.parameter.clave) || '';
-  if (clave !== PropertiesService.getScriptProperties().getProperty('CLAVE_SALA')) return salida({ ok: false, error: 'clave' });
+  var requerida = PropertiesService.getScriptProperties().getProperty('CLAVE_SALA') || '';
+  // Sin clave: deje CLAVE_SALA vacía o borre la propiedad y la sala abre sin pedir clave.
+  if (requerida && clave !== requerida) return salida({ ok: false, error: 'clave' });
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA);
   if (!sh || sh.getLastRow() < 2) return salida({ ok: true, reportes: [] });
   var n = sh.getLastRow() - 1, desde = Math.max(2, sh.getLastRow() - 2999);
